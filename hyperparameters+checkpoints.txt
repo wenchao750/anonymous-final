@@ -1,0 +1,120 @@
+DGSent模型可复现性配置说明
+==========================
+
+DGSent基础初始化检查点
+    本地目录：models/sbert-base-nli-mean-tokens
+    对应的官方Sentence-Transformers检查点：
+    sentence-transformers/bert-base-nli-mean-tokens
+    该检查点是基于BERT-NLI训练的Sentence-BERT句向量模型，采用平均池化。
+
+对比检索模型及预训练检查点
+    1. BERT基线
+       官方预训练模型：google-bert/bert-base-uncased
+       本地目录：bert-base-nli-mean-tokens
+
+    2. SBERT基线
+       官方预训练模型：sentence-transformers/bert-base-nli-mean-tokens
+       本地目录：sbert-base-nli-mean-tokens
+       池化方式：mean pooling
+
+    3. MiniLM基线
+       官方预训练模型：sentence-transformers/all-MiniLM-L6-v2
+       本地目录：all-MiniLM-L6-v2
+
+    4. MPNet基线
+       官方预训练模型：sentence-transformers/all-mpnet-base-v2
+       本地目录：all-mpnet-base-v2
+
+    5. SimCSE基线
+       官方预训练模型：cyclone/simcse-chinese-roberta-wwm-ext
+       本地目录：simcse-chinese-roberta-wwm-ext
+
+    6. SPLADE基线
+       官方预训练模型：naver/splade-cocondenser-selfdistil
+       模型类型：SPLADE++ SelfDistil稀疏检索模型
+
+    7. BGE基线
+       官方预训练模型：BAAI/bge-small-zh-v1.5
+       本地目录：BGE-small
+       模型类型：中文BGE v1.5小型稠密检索模型
+
+    8. BGE-Large基线
+       官方预训练模型：BAAI/bge-large-zh-v1.5
+
+DGSent与SBERT基线的关系
+    DGSent和SBERT基线可以使用相同的Sentence-BERT基础检查点
+    sentence-transformers/bert-base-nli-mean-tokens，但二者的后续结构和训练
+    过程不同。DGSent在该基础编码器上加入论文方法章节定义的几何结构重构和
+    检索增强知识蒸馏模块，SBERT基线仅使用原始Sentence-BERT编码器。
+
+GeometryBridge瓶颈维度
+    192
+
+几何结构重构模块
+    GeometryBridge、多视角池化、投影层和L2归一化。
+
+多视角池化方式
+    CLS标记池化、平均池化和最大池化。
+
+稀疏-稠密融合权重 λ
+    0.3
+       
+Top-P支持集大小 P
+    4
+
+各向同性正则化权重
+    0.01
+
+知识蒸馏损失权重
+    0.3
+
+证据筛选规则
+    在Top-P证据选择前，排除输入句自身、重复文本以及来自同一源实例的文本，
+    具体规则应与论文方法章节保持一致。
+
+Triplet Loss基础margin
+    0.25
+
+优化器
+    AdamW
+
+学习率调度器
+    WarmupLinear
+
+初始学习率
+    4e-5，前提是该数值是主实验最终配置。
+
+批次大小
+    48，前提是该数值是主实验最终配置。
+
+评估批次大小
+    128，前提是该数值是最终评估配置。
+
+训练轮数
+    训练划分为3个挖掘阶段。每阶段实际训练33轮，三个阶段合计99个有效训练轮次。
+
+预热设置
+    代码使用预热比例0.05。若该比例属于最终训练配置，应同时说明每个阶段
+    根据该阶段总步数计算预热步数。
+
+主实验随机种子
+    42、44、46、48和50。
+
+随机种子范围
+    以上五个种子用于主实验的重复运行。无词汇重叠探测集使用的随机种子
+    应作为独立的数据构造设置单独说明。
+
+验证集和测试集用途
+    所有超参数通过验证集表现选择。测试集仅用于最终性能评估。
+
+训练集知识记忆库规模
+    1,352个训练集中的唯一文本证据条目。
+
+记忆库划分限制
+    验证集和测试集候选句不得进入知识记忆库及其索引。
+
+NFCorpus二元相关性阈值
+    原始分数为0的样本判定为不相关，原始分数为1或2的样本判定为相关。
+    分数0、1和2仍应在需要分级评价的指标中保留其原始等级含义。
+
+
